@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b10"><title>SINA TRANSLATE</title>
+<style>
+:root{--bg:#080b10;--panel:#10151c;--panel2:#171e27;--fg:#f2f6fb;--muted:#8b98a8;--accent:#16c79a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;padding:11px 14px;background:var(--panel2);color:var(--fg);cursor:pointer}button.primary{background:var(--accent);color:var(--bg);font-weight:750}button:disabled{opacity:.55}
+.app{min-height:100vh;display:grid;grid-template-columns:235px 1fr}.sidebar{background:var(--panel);padding:24px 16px;display:flex;flex-direction:column;gap:9px}
+.brand{font-size:27px;font-weight:900;color:var(--accent);letter-spacing:2px}.sub{font-weight:800;letter-spacing:2px}.edition{color:var(--muted);font-size:11px;margin:3px 0 18px}
+.nav{text-align:left;width:100%;background:var(--panel2)}.nav.active{background:var(--accent);color:var(--bg);font-weight:700}.shortcuts{margin-top:auto;color:var(--muted);font-size:11px;line-height:1.9}
+main{padding:18px 22px;min-width:0}.topbar{display:flex;align-items:center;gap:12px;margin:0 0 16px}.topbar h1{font-size:18px;margin:0}.status{color:var(--muted);font-size:12px}
+.tabs{display:none}.page{display:none}.page.active{display:block}
+.langbar{display:grid;grid-template-columns:1fr 54px 1fr;gap:10px;margin-bottom:14px}
+select,input,textarea{width:100%;border:1px solid #ffffff12;background:var(--panel2);color:var(--fg);border-radius:10px;padding:12px;outline:none}
+.workspace{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pane{background:var(--panel);border-radius:14px;padding:14px;min-width:0;display:flex;flex-direction:column;min-height:58vh}
+.pane label,.field-label{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);margin:2px 3px 10px}
+textarea{resize:vertical;flex:1;min-height:260px;background:transparent;border:0;padding:8px 4px;line-height:1.55}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}.actions .status{margin-left:auto}
+.chat{height:58vh;overflow:auto;background:var(--panel);border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
+.chatmsg{padding:12px 14px;margin:8px 0;border-radius:12px;background:var(--panel2);white-space:pre-wrap;overflow-wrap:anywhere}.chatmsg.user{border-left:3px solid var(--accent)}
+.composer{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:12px}.composer textarea{background:var(--panel);min-height:90px}
+.overlay{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}.dialog{width:min(650px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid #ffffff18;border-radius:16px;padding:20px}
+.dialog h2{margin:0 0 14px}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:11px;font-weight:800;margin-bottom:6px}.dialog textarea{min-height:100px;background:var(--panel2)}
+.history-list{max-height:55vh;overflow:auto}.history-item{padding:12px;border-bottom:1px solid #ffffff12;cursor:pointer}.history-item small{display:block;color:var(--muted);margin-top:4px}
+@media(max-width:760px){.app{display:block}.sidebar{padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.brand,.sub,.edition,.shortcuts{display:none}.nav{text-align:center;padding:10px 5px;font-size:12px}.workspace{grid-template-columns:1fr}.pane{min-height:36vh}.pane textarea{min-height:180px}main{padding:14px}.chat{height:48vh}.topbar{margin-bottom:12px}}
+</style></head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div><div class="brand">SINA</div><div class="sub">TRANSLATE</div><div class="edition">GLOBAL EDITION</div></div>
+ <button class="nav active" data-page="translator">▣ Translator</button>
+ <button class="nav" data-page="ai">✦ SINA AI</button>
+ <button class="nav" id="historyBtn">◷ History</button>
+ <button class="nav" id="settingsBtn">⚙ Settings</button>
+ <div class="shortcuts">Ctrl + Enter · Translate<br>Ctrl + Shift + A · AI<br>Ctrl + S · Save</div>
+</aside>
+<main>
+ <div class="topbar"><h1>SINA TRANSLATE</h1><span class="status" id="globalStatus">Ready</span><span style="margin-left:auto"></span><button id="quickSettings">⚙</button></div>
+ <section class="page active" id="translator">
+  <div class="langbar"><select id="sourceLang"></select><button class="primary" id="swapBtn">⇄</button><select id="targetLang"></select></div>
+  <div class="workspace">
+   <div class="pane"><label>SOURCE TEXT</label><textarea id="sourceText" placeholder="Type or paste text here…"></textarea><div class="actions"><button id="openBtn">Open file</button><button id="clearBtn">Clear</button></div></div>
+   <div class="pane"><label>TRANSLATION</label><textarea id="resultText" readonly placeholder="Your translation will appear here…"></textarea><div class="actions"><button class="primary" id="translateBtn">TRANSLATE</button><button id="copyBtn">Copy</button><button id="saveBtn">Save</button><span class="status" id="translateStatus">Ready</span></div></div>
+  </div>
+ </section>
+ <section class="page" id="ai">
+  <div class="chat" id="chat"></div>
+  <div class="composer"><textarea id="aiInput" placeholder="Ask SINA AI to translate, rewrite, explain or practice a language…"></textarea><button class="primary" id="askBtn">✦ Ask SINA AI</button></div>
+  <div class="actions"><button id="newChatBtn">Clear conversation</button></div>
+ </section>
+</main></div>
+<div class="overlay" id="settingsOverlay"><div class="dialog">
+ <h2>SINA TRANSLATE Settings</h2>
+ <div class="field"><label>THEME</label><select id="theme"></select></div>
+ <div class="field"><label>AI ENDPOINT</label><input id="aiUrl"></div>
+ <div class="field"><label>AI MODEL</label><input id="aiModel"></div>
+ <div class="field"><label>AI API KEY</label><input id="aiKey" type="password" autocomplete="off"></div>
+ <div class="field"><label>AI TEMPERATURE</label><input id="aiTemperature" type="number" min="0" max="2" step="0.1"></div>
+ <div class="field"><label>AI SYSTEM PROMPT</label><textarea id="aiSystem"></textarea></div>
+ <p class="status">The API key is stored locally on this device. Do not share this app with your key configured.</p>
+ <div class="actions"><button id="cancelSettings">Cancel</button><button class="primary" id="saveSettings">SAVE & APPLY</button></div>
+</div></div>
+<div class="overlay" id="historyOverlay"><div class="dialog">
+ <h2>Translation History</h2><div class="history-list" id="historyList"></div><div class="actions"><button id="closeHistory">Close</button><button id="clearHistory">Clear history</button></div>
+</div></div>
+<input type="file" id="fileInput" accept=".txt,.md,.py,.json,.csv,.html,.css,.js" hidden>
+<script>
+const LANGUAGES={"Auto Detect":"auto","Persian":"fa","English":"en","Arabic":"ar","Chinese":"zh-CN","Chinese Traditional":"zh-TW","Japanese":"ja","Korean":"ko","French":"fr","German":"de","Spanish":"es","Italian":"it","Portuguese":"pt","Russian":"ru","Turkish":"tr","Hindi":"hi","Urdu":"ur","Indonesian":"id","Dutch":"nl","Polish":"pl","Ukrainian":"uk","Greek":"el","Hebrew":"iw","Thai":"th","Vietnamese":"vi"};
+const THEMES={Midnight:["#080b10","#10151c","#171e27","#f2f6fb","#8b98a8","#16c79a"],Ocean:["#061116","#0b1c24","#122a34","#edfcff","#80aab4","#32d6d0"],Violet:["#0d0812","#170d1e","#24132e","#fff2ff","#a990b4","#b76cff"],Cyber:["#050910","#0a1420","#102234","#edfbff","#7692a7","#00d9ff"],Emerald:["#06100b","#0c1b12","#12271a","#effff4","#7fa68e","#35dc98"],Gold:["#100d07","#1b160b","#29200f","#fff8e4","#b6a677","#e8c45c"]};
+const DEFAULT={theme:"Midnight",ai_url:"https://api.openai.com/v1/chat/completions",ai_model:"gpt-4o-mini",ai_key:"",ai_temperature:.5,ai_system:"You are SINA AI inside a professional translation application. Help with translation, rewriting, explanations and language learning. Preserve meaning and natural wording. Answer clearly."};
+const $=id=>document.getElementById(id);
+let settings={...DEFAULT,...JSON.parse(localStorage.getItem("sina_settings")||"{}")};
+let history=JSON.parse(localStorage.getItem("sina_history")||"[]"), messages=[], busy=false;
+function applyTheme(){let t=THEMES[settings.theme]||THEMES.Midnight;["--bg","--panel","--panel2","--fg","--muted","--accent"].forEach((k,i)=>document.documentElement.style.setProperty(k,t[i]));}
+function persist(){localStorage.setItem("sina_settings",JSON.stringify(settings));}
+function setStatus(s){$("globalStatus").textContent=s;}
+function populate(){for(const [id,allowAuto] of [["sourceLang",true],["targetLang",false]]){let el=$(id);el.innerHTML="";Object.keys(LANGUAGES).filter(x=>allowAuto||x!=="Auto Detect").forEach(n=>{let o=document.createElement("option");o.value=n;o.textContent=n;el.append(o);});} $("sourceLang").value="Auto Detect";$("targetLang").value="English";$("theme").innerHTML=Object.keys(THEMES).map(x=>`<option>${x}</option>`).join("");}
+function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===p));document.querySelectorAll(".nav[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===p));}
+document.querySelectorAll(".nav[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+async function translate(){if(busy)return;let text=$("sourceText").value.trim();if(!text)return;let src=LANGUAGES[$("sourceLang").value],dst=LANGUAGES[$("targetLang").value];if(src===dst&&src!=="auto"){$("resultText").value=text;return;}busy=true;$("translateBtn").disabled=true;$("translateStatus").textContent="Translating…";setStatus("Translating…");try{let q=new URLSearchParams({client:"gtx",sl:src,tl:dst,dt:"t",q:text});let r=await fetch("https://translate.googleapis.com/translate_a/single?"+q);if(!r.ok)throw Error("Translation service unavailable");let data=await r.json();let out=(data[0]||[]).map(x=>x&&x[0]||"").join("");$("resultText").value=out;$("translateStatus").textContent="Live translation";history.unshift({time:new Date().toLocaleString(),source:$("sourceLang").value,target:$("targetLang").value,input:text.slice(0,10000),output:out.slice(0,10000)});history=history.slice(0,100);localStorage.setItem("sina_history",JSON.stringify(history));}catch(e){$("translateStatus").textContent="Unavailable";$("resultText").value="Translation service is unavailable. Check internet and try again.";}finally{busy=false;$("translateBtn").disabled=false;setStatus("Ready");}}
+$("translateBtn").onclick=translate;$("swapBtn").onclick=()=>{let a=$("sourceLang").value,b=$("targetLang").value;if(a==="Auto Detect")a=b,b="English";[$("sourceLang").value,$("targetLang").value]=[b,a];let x=$("sourceText").value;$("sourceText").value=$("resultText").value;$("resultText").value=x;};
+$("clearBtn").onclick=()=>{$("sourceText").value="";$("resultText").value="";$("translateStatus").textContent="Ready";};
+$("copyBtn").onclick=async()=>{if($("resultText").value)try{await navigator.clipboard.writeText($("resultText").value);$("translateStatus").textContent="Copied";}catch(e){$("resultText").select();document.execCommand("copy");}};
+$("saveBtn").onclick=()=>{let blob=new Blob([$("resultText").value],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sina-translation.txt";a.click();URL.revokeObjectURL(a.href);};
+$("openBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=async e=>{let f=e.target.files[0];if(f)$("sourceText").value=(await f.text()).slice(0,200000);e.target.value="";};
+function renderChat(){let box=$("chat");box.innerHTML="";messages.forEach(m=>{if(m.role==="system")return;let d=document.createElement("div");d.className="chatmsg "+(m.role==="user"?"user":"");d.textContent=(m.role==="user"?"YOU\n":"SINA AI\n")+m.content;box.append(d);});box.scrollTop=box.scrollHeight;}
+function newChat(){messages=[{role:"system",content:settings.ai_system}];renderChat();let d=document.createElement("div");d.className="chatmsg";d.textContent="SINA AI\nAsk me to translate, rewrite, explain or practice a language."; $("chat").append(d);}
+async function askAI(){if(busy)return;let text=$("aiInput").value.trim();if(!text)return;$("aiInput").value="";messages.push({role:"user",content:text});renderChat();busy=true;$("askBtn").disabled=true;setStatus("SINA AI is thinking…");try{let headers={"Content-Type":"application/json"};if(settings.ai_key)headers.Authorization="Bearer "+settings.ai_key;let r=await fetch(settings.ai_url,{method:"POST",headers,body:JSON.stringify({model:settings.ai_model,messages,temperature:Number(settings.ai_temperature)})});let obj=await r.json();if(!r.ok)throw Error(obj.error?.message||"AI provider request failed");let content=obj.choices?.[0]?.message?.content??"AI provider returned no response.";if(Array.isArray(content))content=content.map(x=>x.text||"").join("");messages.push({role:"assistant",content:String(content).trim()});}catch(e){messages.push({role:"assistant",content:"AI connection error:\n\n"+e.message+"\n\nCheck Settings and your internet connection."});}finally{busy=false;$("askBtn").disabled=false;setStatus("Ready");renderChat();}}
+$("askBtn").onclick=askAI;$("newChatBtn").onclick=newChat;
+function openSettings(){ $("theme").value=settings.theme;$("aiUrl").value=settings.ai_url;$("aiModel").value=settings.ai_model;$("aiKey").value=settings.ai_key;$("aiTemperature").value=settings.ai_temperature;$("aiSystem").value=settings.ai_system;$("settingsOverlay").style.display="flex";}
+$("settingsBtn").onclick=openSettings;$("quickSettings").onclick=openSettings;$("cancelSettings").onclick=()=>$("settingsOverlay").style.display="none";
+$("saveSettings").onclick=()=>{let t=Number($("aiTemperature").value||.5);if(!Number.isFinite(t)){alert("Temperature must be a number.");return;}settings={theme:$("theme").value,ai_url:$("aiUrl").value.trim(),ai_model:$("aiModel").value.trim(),ai_key:$("aiKey").value,ai_temperature:t,ai_system:$("aiSystem").value.trim()};persist();applyTheme();$("settingsOverlay").style.display="none";newChat();};
+function openHistory(){let list=$("historyList");list.innerHTML="";if(!history.length)list.textContent="No translations yet.";history.forEach((h,i)=>{let d=document.createElement("div");d.className="history-item";let b=document.createElement("b");b.textContent=h.time+" | "+h.source+" → "+h.target;let sm=document.createElement("small");sm.textContent=h.input.slice(0,90);d.append(b,sm);d.onclick=()=>{$("sourceText").value=h.input;$("resultText").value=h.output;$("historyOverlay").style.display="none";showPage("translator");};list.append(d);});$("historyOverlay").style.display="flex";}
+$("historyBtn").onclick=openHistory;$("closeHistory").onclick=()=>$("historyOverlay").style.display="none";$("clearHistory").onclick=()=>{history=[];localStorage.setItem("sina_history","[]");openHistory();};
+document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="Enter"){e.preventDefault();translate();}if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="a"){e.preventDefault();showPage("ai");$("aiInput").focus();}if(e.ctrlKey&&e.key.toLowerCase()==="s"){e.preventDefault();$("saveBtn").click();}});
+populate();applyTheme();newChat();
+</script></body></html>
